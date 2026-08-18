@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Metodologías | SIG-LOG{% endblock %}
+
+{% block content %}
+<section class="page-head compact">
+  <p class="eyebrow">Cinco unidades aplicadas</p>
+  <h1>Metodologías y técnicas</h1>
+  <p>Esta sección explica cómo el proyecto cumple la parte teórica de la actividad.</p>
+</section>
+
+<section class="grid two">
+  <article class="panel">
+    <h2>CRISP-DM</h2>
+    <p>Comprensión del negocio, comprensión de datos, preparación, modelado, evaluación y despliegue.</p>
+  </article>
+  <article class="panel">
+    <h2>KDD</h2>
+    <p>Selección de datos, limpieza, transformación, minería de datos e interpretación de patrones logísticos.</p>
+  </article>
+  <article class="panel">
+    <h2>ETL y ELT</h2>
+    <p>ETL: MongoDB se extrae, Pandas transforma y HTML presenta. ELT: primero se guarda en MongoDB y después se transforma bajo demanda.</p>
+  </article>
+  <article class="panel">
+    <h2>Machine Learning</h2>
+    <p>Regresión lineal, regresión múltiple, clasificación, KMeans y PCA con Scikit-learn.</p>
+  </article>
+  <article class="panel">
+    <h2>Metricas</h2>
+    <p>MAE, MSE, RMSE, R2, accuracy, precision, recall, F1, matriz de confusión, inercia e índice de silueta.</p>
+  </article>
+  <article class="panel">
+    <h2>Gráficas</h2>
+    <p>Barras, línea, pastel, matriz de confusión, método del codo, silueta y dispersión PCA. Todas tienen título, ejes o etiquetas.</p>
+  </article>
+</section>
+{% endblock %}

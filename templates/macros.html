@@ -1,0 +1,70 @@
+{% macro table_block(table, title='') %}
+  {% if title %}
+    <h3>{{ title }}</h3>
+  {% endif %}
+  {% if table.columns %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {% for column in table.columns %}
+              <th>{{ column }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in table.rows %}
+            <tr>
+              {% for column in table.columns %}
+                <td>{{ row[column] }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No hay registros para mostrar.</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro metric_grid(metrics) %}
+  <section class="metric-grid">
+    {% for label, value in metrics.items() %}
+      <article class="metric">
+        <span>{{ label.replace('_', ' ') }}</span>
+        {% if value is number %}
+          <strong>{{ "{:,.2f}".format(value) if value != value|int else "{:,}".format(value|int) }}</strong>
+        {% else %}
+          <strong>{{ value }}</strong>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </section>
+{% endmacro %}
+
+{% macro chart(src, title='') %}
+  {% if src %}
+    <figure class="chart">
+      {% if title %}<figcaption>{{ title }}</figcaption>{% endif %}
+      <img src="data:image/png;base64,{{ src }}" alt="{{ title }}">
+    </figure>
+  {% endif %}
+{% endmacro %}
+
+{% macro interactive_chart(chart, chart_id, title='') %}
+  {% if chart %}
+    <figure class="chart interactive">
+      {% if title %}<figcaption>{{ title }}</figcaption>{% endif %}
+      {% if chart.meta %}
+        <div class="chart-meta">
+          {% for item in chart.meta %}
+            <span>{{ item }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="sig-chart" data-chart-source="{{ chart_id }}"></div>
+      <script type="application/json" id="{{ chart_id }}">{{ chart | tojson }}</script>
+    </figure>
+  {% endif %}
+{% endmacro %}

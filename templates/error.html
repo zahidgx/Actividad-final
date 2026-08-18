@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Error | SIG-LOG{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Conexión a MongoDB</p>
+  <h1>No se pudo conectar</h1>
+  <p>Revisa el archivo .env o tu acceso a internet.</p>
+</section>
+
+<section class="panel danger-panel">
+  <h2>Detalle tecnico</h2>
+  <pre>{{ error }}</pre>
+</section>
+
+<section class="panel">
+  <h2>Comandos utiles</h2>
+  <pre>python -m siglog.seed_mongo --drop --entregas 450
+python app.py</pre>
+</section>
+{% endblock %}

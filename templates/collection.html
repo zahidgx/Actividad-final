@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+
+{% block title %}{{ title }} | SIG-LOG{% endblock %}
+
+{% block content %}
+<section class="page-head compact">
+  <p class="eyebrow">Modulo administrativo</p>
+  <h1>{{ title }}</h1>
+  <p>Alta, consulta y eliminacion de registros almacenados en MongoDB.</p>
+</section>
+
+<section class="grid form-grid {{ 'single' if not can_delete else '' }}">
+  <article class="panel">
+    <h2>Agregar registro</h2>
+    <form method="post" class="form">
+      {% if form_type == 'clientes' %}
+        <label>ID cliente <input name="cliente_id" value="{{ next_id }}" required></label>
+        <label>Nombre <input name="nombre" required></label>
+        <label>Tipo de cliente
+          <select name="tipo_cliente">
+            <option>Retail</option><option>Industrial</option><option>Farmaceutico</option><option>Alimentario</option><option>E-commerce</option>
+          </select>
+        </label>
+        <label>Ciudad <input name="ciudad" required></label>
+        <label>Contacto <input name="contacto"></label>
+        <label>Telefono <input name="telefono"></label>
+        <label>Email <input name="email" type="email"></label>
+        <label>Estado <select name="estado"><option>Activo</option><option>Inactivo</option></select></label>
+      {% elif form_type == 'vehiculos' %}
+        <label>ID vehículo <input name="vehiculo_id" value="{{ next_id }}" required></label>
+        <label>Placas <input name="placas" required></label>
+        <label>Tipo <select name="tipo"><option>Van</option><option>Camion ligero</option><option>Torton</option><option>Trailer</option></select></label>
+        <label>Marca <input name="marca"></label>
+        <label>Modelo <input name="modelo"></label>
+        <label>Año <input name="anio" type="number" value="2022"></label>
+        <label>Capacidad kg <input name="capacidad_kg" type="number" step="0.01" value="3500"></label>
+        <label>Kilometraje <input name="kilometraje" type="number" step="0.01" value="45000"></label>
+        <label>Consumo litros/100 km <input name="consumo_base_litros_100km" type="number" step="0.01" value="16"></label>
+        <label>Estado <select name="estado"><option>Activo</option><option>Disponible</option><option>En mantenimiento</option></select></label>
+      {% elif form_type == 'operadores' %}
+        <label>ID operador <input name="operador_id" value="{{ next_id }}" required></label>
+        <label>Nombre <input name="nombre" required></label>
+        <label>Licencia <input name="licencia"></label>
+        <label>Telefono <input name="telefono"></label>
+        <label>Experiencia anios <input name="experiencia_anios" type="number" value="3"></label>
+        <label>Estado <select name="estado"><option>Activo</option><option>Descanso</option><option>Inactivo</option></select></label>
+      {% elif form_type == 'rutas' %}
+        <label>ID ruta <input name="ruta_id" value="{{ next_id }}" required></label>
+        <label>Origen <input name="origen" required></label>
+        <label>Destino <input name="destino" required></label>
+        <label>Distancia km <input name="distancia_km" type="number" step="0.01" value="80"></label>
+        <label>Tiempo estimado horas <input name="tiempo_estimado_horas" type="number" step="0.01" value="2"></label>
+        <label>Tipo ruta <select name="tipo_ruta"><option>Urbana</option><option>Regional</option><option>Larga distancia</option></select></label>
+        <label>Frecuencia por semana <input name="frecuencia_estimada_semana" type="number" value="5"></label>
+        <label>Costo peaje <input name="costo_peaje" type="number" step="0.01" value="0"></label>
+        <label>Estado <select name="estado"><option>Activa</option><option>Inactiva</option></select></label>
+      {% elif form_type == 'entregas' %}
+        <label>ID entrega <input name="entrega_id" value="{{ next_id }}" required></label>
+        <label>Cliente <select name="cliente_id">{% for item in options.clientes %}<option value="{{ item.value }}">{{ item.label }}</option>{% endfor %}</select></label>
+        <label>Vehículo <select name="vehiculo_id">{% for item in options.vehiculos %}<option value="{{ item.value }}">{{ item.label }}</option>{% endfor %}</select></label>
+        <label>Operador <select name="operador_id">{% for item in options.operadores %}<option value="{{ item.value }}">{{ item.label }}</option>{% endfor %}</select></label>
+        <label>Ruta <select name="ruta_id">{% for item in options.rutas %}<option value="{{ item.value }}">{{ item.label }}</option>{% endfor %}</select></label>
+        <label>Fecha salida <input name="fecha_salida" type="date" required></label>
+        <label>Hora salida <input name="hora_salida" type="number" min="0" max="23" value="8"></label>
+        <label>Carga kg <input name="carga_kg" type="number" step="0.01" value="500"></label>
+        <label>Retraso minutos <input name="retraso_min" type="number" value="0"></label>
+        <label>Clima <select name="clima"><option>Despejado</option><option>Lluvia</option><option>Niebla</option><option>Calor extremo</option></select></label>
+        <label>Trafico <select name="trafico"><option>Bajo</option><option>Medio</option><option>Alto</option></select></label>
+        <label>Causa retraso <select name="causa_retraso"><option>Sin retraso</option><option>Trafico</option><option>Clima</option><option>Carga tardia</option><option>Falla mecanica</option><option>Documentacion</option><option>Accidente vial</option></select></label>
+      {% elif form_type == 'combustible' %}
+        <label>ID combustible <input name="combustible_id" value="{{ next_id }}" required></label>
+        <label>Vehículo <select name="vehiculo_id">{% for item in options.vehiculos %}<option value="{{ item.value }}">{{ item.label }}</option>{% endfor %}</select></label>
+        <label>ID entrega opcional <input name="entrega_id"></label>
+        <label>Fecha <input name="fecha" type="date" required></label>
+        <label>Litros <input name="litros" type="number" step="0.01" value="50"></label>
+        <label>Costo <input name="costo" type="number" step="0.01" value="1200"></label>
+        <label>Kilometraje registrado <input name="kilometraje_registrado" type="number" value="50000"></label>
+        <label>Rendimiento km/l <input name="rendimiento_km_l" type="number" step="0.01" value="7.5"></label>
+      {% elif form_type == 'mantenimiento' %}
+        <label>ID mantenimiento <input name="mantenimiento_id" value="{{ next_id }}" required></label>
+        <label>Vehículo <select name="vehiculo_id">{% for item in options.vehiculos %}<option value="{{ item.value }}">{{ item.label }}</option>{% endfor %}</select></label>
+        <label>Fecha <input name="fecha" type="date" required></label>
+        <label>Tipo <select name="tipo_mantenimiento"><option>Preventivo</option><option>Correctivo</option><option>Cambio de llantas</option><option>Frenos</option><option>Motor</option></select></label>
+        <label>Descripcion <textarea name="descripcion" rows="3"></textarea></label>
+        <label>Costo <input name="costo" type="number" step="0.01" value="2500"></label>
+        <label>Próximo mantenimiento <input name="proximo_mantenimiento" type="date" required></label>
+        <label class="check"><input name="requiere_atencion" type="checkbox"> Requiere atención</label>
+        <label>Estado <select name="estado"><option>Realizado</option><option>Pendiente</option></select></label>
+      {% endif %}
+      <button type="submit">Guardar</button>
+    </form>
+  </article>
+
+  {% if can_delete %}
+    <article class="panel">
+      <h2>Eliminar registro</h2>
+      {% if table.rows %}
+        <p class="muted">Selecciona un registro de la tabla por su ID.</p>
+        <div class="delete-list">
+          {% for row in table.rows[:20] %}
+            <form method="post" action="{{ url_for('eliminar', collection=collection, field=id_field, value=row[id_field]) }}">
+              <span>{{ row[id_field] }}</span>
+              <button type="submit" class="ghost">Eliminar</button>
+            </form>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">No hay registros para eliminar.</p>
+      {% endif %}
+    </article>
+  {% endif %}
+</section>
+
+<section class="panel">
+  {{ ui.table_block(table, 'Registros actuales') }}
+</section>
+{% endblock %}

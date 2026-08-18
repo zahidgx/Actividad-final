@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+
+{% block title %}Inicio | SIG-LOG{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <p class="eyebrow">Sistema Integral de Gestión Logística</p>
+  <h1>SIG-LOG</h1>
+  <p>
+    Sistema web para la gestión y análisis de operaciones de transporte.
+  </p>
+</section>
+
+{{ ui.metric_grid(kpis) }}
+
+<section class="grid two">
+  <article class="panel">
+    <h2>Caso de estudio</h2>
+    <p>
+      La empresa maneja información de vehículos, operadores, clientes, rutas,
+      entregas, combustible y mantenimiento. SIG-LOG centraliza los datos en
+      MongoDB y los procesa con DataFrames para apoyar la toma de decisiones.
+    </p>
+  </article>
+  <article class="panel">
+    <h2>Preguntas que responde</h2>
+    <ul>
+      <li>Qué rutas son más utilizadas.</li>
+      <li>Qué vehículos generan mayores costos.</li>
+      <li>Qué operadores realizan más entregas.</li>
+      <li>Qué rutas presentan mayores retrasos.</li>
+      <li>Qué vehículos consumen más combustible.</li>
+      <li>Si una entrega puede llegar tarde.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Cómo está construido</h2>
+  <div class="steps">
+    <span>MongoDB</span>
+    <span>Python</span>
+    <span>Pandas DataFrame</span>
+    <span>Matplotlib / Seaborn</span>
+    <span>Scikit-learn</span>
+    <span>HTML / CSS</span>
+  </div>
+</section>
+{% endblock %}

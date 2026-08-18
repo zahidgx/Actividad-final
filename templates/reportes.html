@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% import "macros.html" as ui %}
+
+{% block title %}Reportes y análisis | SIG-LOG{% endblock %}
+
+{% block content %}
+<section class="page-head compact">
+  <p class="eyebrow">DataFrames, gráficas y machine learning</p>
+  <h1>Reportes y análisis</h1>
+  <p>Análisis generado desde MongoDB con Python, Pandas, Matplotlib, Seaborn y Scikit-learn.</p>
+</section>
+
+{% if empty %}
+  <section class="panel refresh-panel">
+    <div>
+      <h2>Actualizar gráficas con MongoDB</h2>
+      <p class="muted">Consulta nuevamente las colecciones reales y recalcula DataFrame, KPIs, gráficas y modelos.</p>
+      <p class="updated-at">Última actualización: {{ updated_at }}</p>
+    </div>
+    <form method="get" action="{{ url_for('reportes') }}" class="inline-form">
+      <input type="hidden" name="refresh" value="{{ updated_at }}">
+      <button type="submit">Actualizar gráficas</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>No hay datos</h2>
+    <pre>python -m siglog.seed_mongo --drop --entregas 450</pre>
+  </section>
+{% else %}
+  {{ ui.metric_grid(kpis) }}
+
+  <section class="panel refresh-panel">
+    <div>
+      <h2>Actualizar gráficas con MongoDB</h2>
+      <p class="muted">Consulta nuevamente las colecciones reales y recalcula DataFrame, KPIs, gráficas y modelos.</p>
+      <p class="updated-at">Última actualización: {{ updated_at }}</p>
+    </div>
+    <div class="inline-form">
+      <form method="get" action="{{ url_for('reportes') }}" class="inline-form">
+        <input type="hidden" name="refresh" value="{{ updated_at }}">
+        <button type="submit">Actualizar gráficas</button>
+      </form>
+      <a class="button-link secondary" href="{{ url_for('exportar_reporte_pdf') }}">Exportar PDF</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Datos actuales en MongoDB</h2>
+    <p class="muted">Este conteo confirma cuántos documentos hay actualmente en cada colección. Al actualizar, estos valores se leen directamente desde la base.</p>
+    <div class="count-grid">
+      {% for label, value in collection_counts.items() %}
+        <div class="count-chip">
+          <span>{{ label }}</span>
+          <strong>{{ value }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <nav class="analysis-bar" aria-label="Secciones de análisis">
+    <a href="#dataframe">1. DataFrame</a>
+    <a href="#graficas">2. Gráficas</a>
+    <a href="#regresion-lineal">3. Regresión lineal</a>
+    <a href="#regresion-multiple">4. Regresión múltiple</a>
+    <a href="#clasificacion">5. Clasificación</a>
+    <a href="#kmeans-pca">6. KMeans + PCA</a>
+  </nav>
+
+  <section id="dataframe" class="analysis-section">
+    <div class="section-title">
+      <span>1</span>
+      <div>
+        <p class="eyebrow">Preparación de datos</p>
+        <h2>DataFrame integrado</h2>
+      </div>
+    </div>
+    <p>Resultado del proceso ETL: MongoDB -> Pandas -> limpieza -> unión de colecciones.</p>
+    <p class="badge">Filas: {{ db_shape[0] }} | Columnas: {{ db_shape[1] }}</p>
+    <div class="grid two">
+      <article class="panel">{{ ui.table_block(describe, 'Describe numérico') }}</article>
+      <article class="panel">{{ ui.table_block(profile, 'Perfil de columnas') }}</article>
+    </div>
+  </section>
+
+  <section id="graficas" class="analysis-section">
+    <div class="section-title">
+      <span>2</span>
+      <div>
+        <p class="eyebrow">Análisis descriptivo</p>
+        <h2>Gráficas operativas</h2>
+      </div>
+    </div>
+    <div class="subsection">
+      <h3>2.1 Demanda y frecuencia</h3>
+      <div class="grid two">
+        {{ ui.interactive_chart(chart_data.meses, 'chart-meses', 'Gráfica de línea: demanda por mes') }}
+        {{ ui.interactive_chart(chart_data.horas, 'chart-horas', 'Gráfica de línea: horarios de mayor saturación') }}
+      </div>
+    </div>
+    <div class="subsection">
+      <h3>2.2 Rutas, costos y retrasos</h3>
+      <div class="grid two">
+        {{ ui.interactive_chart(chart_data.rutas, 'chart-rutas', 'Gráfica de barras: rutas más utilizadas') }}
+        {{ ui.interactive_chart(chart_data.costos, 'chart-costos', 'Gráfica de barras: vehículos con mayores costos') }}
+        {{ ui.interactive_chart(chart_data.causas, 'chart-causas', 'Gráfica de pastel: causas principales de retraso') }}
+        {{ ui.interactive_chart(chart_data.rutas_retraso, 'chart-rutas-retraso', 'Gráfica de barras: rutas con mayor retraso') }}
+      </div>
+    </div>
+    <div class="subsection">
+      <h3>2.3 Tablas resumen</h3>
+      <div class="grid two">
+        <article class="panel">{{ ui.table_block(top_rutas, 'Rutas más utilizadas') }}</article>
+        <article class="panel">{{ ui.table_block(operadores, 'Operadores con más entregas') }}</article>
+        <article class="panel">{{ ui.table_block(combustible, 'Vehículos con mayor consumo') }}</article>
+        <article class="panel">{{ ui.table_block(mantenimiento, 'Vehículos que requieren mantenimiento') }}</article>
+      </div>
+    </div>
+  </section>
+
+  <section id="regresion-lineal" class="analysis-section">
+    <div class="section-title">
+      <span>3</span>
+      <div>
+        <p class="eyebrow">Modelo predictivo</p>
+        <h2>Regresión lineal</h2>
+      </div>
+    </div>
+    {% if linear.extra.error %}
+      <p>{{ linear.extra.error }}</p>
+    {% else %}
+      <div class="explain-box">
+        <strong>Objetivo del modelo:</strong>
+        estimar cuántos litros de combustible se consumen a partir de la distancia recorrida.
+      </div>
+      <p>
+        Fórmula aproximada:
+        litros = {{ "%.2f"|format(linear.extra.intercepto) }} +
+        {{ "%.4f"|format(linear.extra.pendiente_distancia) }} * distancia_km
+      </p>
+      {{ ui.metric_grid(linear.metrics) }}
+      {{ ui.interactive_chart(chart_data.linear, 'chart-linear', 'Distancia contra consumo') }}
+    {% endif %}
+  </section>
+
+  <section id="regresion-multiple" class="analysis-section">
+    <div class="section-title">
+      <span>4</span>
+      <div>
+        <p class="eyebrow">Modelo predictivo</p>
+        <h2>Regresión múltiple</h2>
+      </div>
+    </div>
+    {% if multiple.extra.error %}
+      <p>{{ multiple.extra.error }}</p>
+    {% else %}
+      <div class="explain-box">
+        <strong>Objetivo del modelo:</strong>
+        estimar los minutos de retraso usando varias variables al mismo tiempo, como distancia, carga, hora de salida, capacidad, kilometraje y experiencia del operador.
+      </div>
+      {{ ui.metric_grid(multiple.metrics) }}
+      {{ ui.table_block(coeficientes, 'Coeficientes del modelo') }}
+    {% endif %}
+  </section>
+
+  <section id="clasificacion" class="analysis-section">
+    <div class="section-title">
+      <span>5</span>
+      <div>
+        <p class="eyebrow">Predicción de puntualidad</p>
+        <h2>Clasificación: entrega tarde</h2>
+      </div>
+    </div>
+    {% if classifier.extra.error %}
+      <p>{{ classifier.extra.error }}</p>
+    {% else %}
+      <div class="explain-box">
+        <strong>Objetivo del modelo:</strong>
+        clasificar una entrega como “a tiempo” o “tarde”. La matriz de confusión permite ver aciertos y errores.
+      </div>
+      {{ ui.metric_grid(classifier.metrics) }}
+      {{ ui.interactive_chart(chart_data.confusion, 'chart-confusion', 'Matriz de confusión') }}
+    {% endif %}
+  </section>
+
+  <section id="kmeans-pca" class="analysis-section">
+    <div class="section-title">
+      <span>6</span>
+      <div>
+        <p class="eyebrow">Agrupamiento y reducción de variables</p>
+        <h2>KMeans y PCA</h2>
+      </div>
+    </div>
+    {% if clusters.extra.error %}
+      <p>{{ clusters.extra.error }}</p>
+    {% else %}
+      <div class="explain-grid">
+        <article class="explain-box">
+          <strong>Qué hace KMeans</strong>
+          Agrupa rutas similares usando variables como distancia, tiempo estimado, cantidad de envíos, retrasos, carga, combustible y costo.
+        </article>
+        <article class="explain-box">
+          <strong>Qué hace PCA</strong>
+          Resume muchas variables en dos componentes para poder dibujar las rutas en una gráfica de dos dimensiones.
+        </article>
+        <article class="explain-box">
+          <strong>Cómo interpretar los colores</strong>
+          Cada color es un cluster. Rutas del mismo color tienen comportamiento parecido.
+        </article>
+        <article class="explain-box">
+          <strong>Cómo interpretar el tamaño</strong>
+          Un punto más grande significa que esa ruta tiene más envíos registrados.
+        </article>
+      </div>
+      {{ ui.metric_grid(clusters.metrics) }}
+      <div class="grid two">
+        {{ ui.interactive_chart(chart_data.codo, 'chart-codo', 'Inercia y método del codo') }}
+        {{ ui.interactive_chart(chart_data.silueta, 'chart-silueta', 'Índice de silueta') }}
+      </div>
+      {{ ui.interactive_chart(chart_data.pca, 'chart-pca', 'Clusters visualizados con PCA') }}
+      {{ ui.table_block(cluster_summary, 'Resumen por cluster') }}
+      {{ ui.table_block(cluster_table, 'Rutas agrupadas') }}
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SIG-LOG{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="{{ 'auth-page' if not current_user else '' }}">
+  {% if current_user %}
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">SL</span>
+        <div>
+          <strong>SIG-LOG</strong>
+          <small>Base: {{ mongo_db_name }}</small>
+        </div>
+      </div>
+      <div class="user-card">
+        <strong>{{ current_user.nombre }}</strong>
+        <span>{{ current_user.rol_label }}</span>
+      </div>
+      <nav>
+        <a class="{{ 'active' if active_path == '/' else '' }}" href="{{ url_for('inicio') }}">Inicio</a>
+        {% if can_capture %}
+          <a class="{{ 'active' if active_path == '/clientes' else '' }}" href="{{ url_for('clientes') }}">Clientes</a>
+          <a class="{{ 'active' if active_path == '/vehiculos' else '' }}" href="{{ url_for('vehiculos') }}">Vehículos</a>
+          <a class="{{ 'active' if active_path == '/operadores' else '' }}" href="{{ url_for('operadores') }}">Operadores</a>
+          <a class="{{ 'active' if active_path == '/rutas' else '' }}" href="{{ url_for('rutas') }}">Rutas</a>
+          <a class="{{ 'active' if active_path == '/entregas' else '' }}" href="{{ url_for('entregas') }}">Entregas</a>
+          <a class="{{ 'active' if active_path == '/combustible' else '' }}" href="{{ url_for('combustible') }}">Combustible</a>
+          <a class="{{ 'active' if active_path == '/mantenimiento' else '' }}" href="{{ url_for('mantenimiento') }}">Mantenimiento</a>
+        {% endif %}
+        {% if can_analyze %}
+          <a class="{{ 'active' if active_path == '/reportes' else '' }}" href="{{ url_for('reportes') }}">Reportes y análisis</a>
+        {% endif %}
+        <a class="{{ 'active' if active_path == '/metodologias' else '' }}" href="{{ url_for('metodologias') }}">Metodologías</a>
+        <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+      </nav>
+    </aside>
+  {% endif %}
+
+  <main class="{{ 'content' if current_user else 'auth-content' }}">
+    {% if request.args.get('mensaje') %}
+      <div class="alert success">{{ request.args.get('mensaje') }}</div>
+    {% endif %}
+    {% if request.args.get('error') %}
+      <div class="alert danger">{{ request.args.get('error') }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='interactive_charts.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
